@@ -1,9 +1,12 @@
+![OFCRA Scraper](assets/social-preview.png)
+
 # OFCRA SCRAPER
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Playwright](https://img.shields.io/badge/scraping-Playwright-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/python/)
 [![Interface](https://img.shields.io/badge/interface-CLI-lightgrey)](#usage)
 [![Output](https://img.shields.io/badge/output-JSON-orange?logo=json&logoColor=white)](#output-format)
+[![Frontend](https://img.shields.io/badge/frontend-HTML%20%7C%20CSS%20%7C%20JS-f7df1e?logo=javascript&logoColor=black)](#frontend)
 [![Made for](https://img.shields.io/badge/made%20for-ARMA%203%20%7C%20OFCRA-4b5320)](https://aar.ofcra.org/stats/missions.php)
 [![License](https://img.shields.io/badge/license-see%20LICENSE.txt-green)](LICENSE.txt)
 
@@ -21,6 +24,7 @@ For those who might not know: OFCRA is an ARMA 3 community that makes TVT missio
 - [Installation](#installation)
 - [Usage](#usage)
 - [Output format](#output-format)
+- [Frontend](#frontend)
 - [Project structure](#project-structure)
 - [Notes](#notes)
 - [Why I made this](#why-i-made-this)
@@ -35,12 +39,14 @@ For those who might not know: OFCRA is an ARMA 3 community that makes TVT missio
 - **Resilient**: a mission that fails is reported at the end instead of stopping the whole run
 - **Ctrl+C safe**: stop at any moment and keep everything scraped so far
 - Exports the retrieved data to JSON
+- **Local frontend**: browse the stats of every player (missions, kills, deaths, K/D...) in a web page made with plain HTML, CSS and JavaScript
 
 ## How it works
 1. Scrape the missions list, page by page (only as many pages as needed)
 2. For each mission, scrape its players (applying the player filter, if any)
 3. Keep the results in memory, along with a summary of any errors
 4. Export the final dataset to `output/missions.json`
+5. Optionally, open the local frontend to browse the stats of each player
 
 ## Installation
 Requires **Python 3.10 or higher**.
@@ -118,6 +124,30 @@ Then choose `3. Set player filter` → `2. Load names from players.json`.
 ]
 ```
 
+## Frontend
+A small local web page that reads `output/missions.json` and shows one card per player, with their stats added up across all the scraped missions. It uses no framework and no build step.
+
+![Frontend demo](assets/frontend-demo.png)
+
+1. Scrape some missions and export them with option `4` of the menu.
+2. From the **project root** (not from `frontend/`), start a local server:
+   ```cmd
+   python -m http.server 8000
+   ```
+3. Open [http://localhost:8000/frontend/](http://localhost:8000/frontend/).
+
+What you get:
+- A banner with the number of analyzed missions and players.
+- One card per player: missions played, kills, deaths, K/D, kills per mission, team kills, shots and their most played role.
+- A search box and sorting by kills, K/D, missions, deaths or name.
+- A **Load another JSON** button (or drag and drop a file onto the page) to view any exported file.
+
+Notes:
+- A local server is needed because browsers block `fetch` on pages opened by double clicking the HTML file. If that happens, the page tells you and you can still load the JSON manually.
+- Players are grouped by name, ignoring upper/lower case. If someone changes their name, they will appear as two different players.
+- K/D is `kills / deaths`; with zero deaths it is just the number of kills.
+- If you used a player filter, the page only shows those players and the missions they took part in.
+
 ## Project structure
 ```
 ofcra_scraper/
@@ -126,6 +156,10 @@ ofcra_scraper/
 ├── requirements.txt
 ├── assets/              # Demo gif/video
 ├── output/              # Exported data (ignored by git)
+├── frontend/            # Local web page to browse the stats
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
 └── scraper/
     ├── ui.py            # Console menu
     ├── scraper.py       # Scraping logic (no printing, reusable)
