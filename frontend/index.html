@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OFCRA Scraper</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../assets/logo.svg">
+</head>
+<body>
+  <header class="banner">
+    <img id="logo" src="https://game.ofcra.org/img/logo.png" alt="OFCRA logo" width="72" height="72">
+    <div>
+      <h1>OFCRA Scraper</h1>
+      <p>
+        Missions analyzed: <strong id="missions-count">0</strong>
+        <span class="sep">·</span>
+        Players: <strong id="players-count">0</strong>
+      </p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search player..." aria-label="Search player" autocomplete="off">
+      <select id="sort" aria-label="Sort by">
+        <option value="kills">Sort: kills</option>
+        <option value="kd">Sort: K/D</option>
+        <option value="missions">Sort: missions played</option>
+        <option value="deaths">Sort: deaths</option>
+        <option value="name">Sort: name (A-Z)</option>
+      </select>
+      <label class="btn" for="file">Load another JSON</label>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+
+    <p id="status" class="status" role="status" hidden></p>
+    <main id="cards" class="grid"></main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
