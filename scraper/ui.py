@@ -1,10 +1,11 @@
 """Interactive console menu. All printing/input lives here."""
 
-from .exporter import export_json
+from .exporter import DEFAULT_FILENAME, OUTPUT_DIR, export_json
+from .filters import PLAYERS_FILE, load_players
 from .models import Mission
 from .scraper import ScrapeResult, Scraper
+from .server import serve_viewer
 from .utils import clear_screen
-from .filters import PLAYERS_FILE, load_players
 
 ASCII_LOGO = r"""
                 &&&$XXXX$&&&                
@@ -69,8 +70,9 @@ class Menu:
         print("2. Scrape a number of missions")
         print("3. Set player filter")
         print("4. Export to JSON")
-        print("5. Help")
-        print("6. Exit")
+        print("5. Open viewer")
+        print("6. Help")
+        print("7. Exit")
         return input("\nEnter the desired option: ").strip()
 
     @staticmethod
@@ -80,14 +82,16 @@ class Menu:
         print("   (each page has 10 missions; leave it blank to scrape ALL pages)")
         print("2. Scrape a number of missions, e.g. 1 for the latest mission")
         print("   (leave it blank to scrape all missions)")
-        print("3. Only keep specific players. Enter names separated by commas;")
-        print("   leave it blank to clear the filter. Names are matched exactly")
+        print("3. Only keep specific players: type their names separated by commas,")
+        print("   load them from players.json, or clear the filter. Names are matched exactly")
         print("   but ignoring upper/lower case. With a filter active, missions")
         print("   where none of those players took part are skipped and do not")
         print("   count towards the number of missions in option 2.")
-        print("4. Export everything scraped so far to missions.json")
-        print("5. Show this help")
-        print("6. Exit the program")
+        print("4. Export everything scraped so far to output/missions.json")
+        print("5. Open the viewer in your browser. It shows the last exported file,")
+        print("   so export first. Press Ctrl+C in this window to stop the server")
+        print("6. Show this help")
+        print("7. Exit the program")
         pause()
 
 
@@ -112,8 +116,10 @@ class App:
                     case "4":
                         self.export()
                     case "5":
-                        Menu.help()
+                        self.open_viewer()
                     case "6":
+                        Menu.help()
+                    case "7":
                         break
                     case _:
                         print("\nInvalid option.")
@@ -153,7 +159,7 @@ class App:
                     print(f"\nLoaded {len(self.player_filter)} player(s) from {PLAYERS_FILE.name}.")
                 except FileNotFoundError:
                     print(f"\nFile not found: {PLAYERS_FILE}")
-                except (OSError, ValueError) as exc:
+                except (OSError, ValueError) as exc:  # includes invalid JSON
                     print(f"\nCould not read {PLAYERS_FILE.name}: {exc}")
             case "3":
                 self.player_filter = []
@@ -171,6 +177,26 @@ class App:
         path = export_json(self.missions)
         print(f"\nExported {len(self.missions)} missions to {path}.")
         pause()
+
+    def open_viewer(self) -> None:
+        if not (OUTPUT_DIR / DEFAULT_FILENAME).exists():
+            print("\nThere is no exported data yet. Scrape something and export it first (option 4).")
+            pause()
+            return
+
+        clear_screen()
+        try:
+            serve_viewer(on_start=self._print_viewer_info)  # blocks until Ctrl+C
+        except OSError as exc:
+            print(f"\nCould not start the viewer: {exc}")
+        else:
+            print("\nViewer stopped.")
+        pause()
+
+    @staticmethod
+    def _print_viewer_info(url: str) -> None:
+        print(f"Viewer running at {url}")
+        print("It shows the last exported file. Press Ctrl+C to stop the server.")
 
     # ------------------------------------------------------------ internals
     def _scrape(self, max_pages: int | None = None, limit: int | None = None) -> None:

@@ -39,7 +39,7 @@ For those who might not know: OFCRA is an ARMA 3 community that makes TVT missio
 - **Resilient**: a mission that fails is reported at the end instead of stopping the whole run
 - **Ctrl+C safe**: stop at any moment and keep everything scraped so far
 - Exports the retrieved data to JSON
-- **Local frontend**: browse the stats of every player (missions, kills, deaths, K/D...) in a web page made with plain HTML, CSS and JavaScript
+- **Local frontend**: browse the stats of every player (missions, kills, deaths, K/D...) in a web page made with plain HTML, CSS and JavaScript, launched with a single menu option
 
 ## How it works
 1. Scrape the missions list, page by page (only as many pages as needed)
@@ -79,8 +79,9 @@ python main.py
 | `2. Scrape a number of missions` | Scrapes N missions, e.g. `1` for the latest one. Leave it blank to scrape all missions |
 | `3. Set player filter` | Type names separated by commas, load them from `players.json`, or clear the filter |
 | `4. Export to JSON` | Saves everything scraped so far to `output/missions.json` |
-| `5. Help` | Shows the help of every option |
-| `6. Exit` | Closes the program |
+| `5. Open viewer` | Starts a local server and opens the [frontend](#frontend) in your browser. Press `Ctrl+C` in the terminal to stop it |
+| `6. Help` | Shows the help of every option |
+| `7. Exit` | Closes the program |
 
 ### Player filter
 Create a `players.json` file next to `main.py` with an array of player names:
@@ -130,11 +131,14 @@ A small local web page that reads `output/missions.json` and shows one card per 
 ![Frontend demo](assets/frontend-demo.png)
 
 1. Scrape some missions and export them with option `4` of the menu.
-2. From the **project root** (not from `frontend/`), start a local server:
-   ```cmd
-   python -m http.server 8000
-   ```
-3. Open [http://localhost:8000/frontend/](http://localhost:8000/frontend/).
+2. Choose option `5` (**Open viewer**). It starts a local server and opens the page in your browser. Press `Ctrl+C` in the terminal to stop it and go back to the menu.
+
+The viewer shows the **last exported file**, so export again after scraping new missions and refresh the page.
+
+Without the menu, you can start a server by hand from the **project root** (not from `frontend/`) and open [http://localhost:8000/frontend/](http://localhost:8000/frontend/):
+```cmd
+python -m http.server 8000
+```
 
 What you get:
 - A banner with the number of analyzed missions and players.
@@ -144,6 +148,7 @@ What you get:
 
 Notes:
 - A local server is needed because browsers block `fetch` on pages opened by double clicking the HTML file. If that happens, the page tells you and you can still load the JSON manually.
+- The built-in server only listens on `127.0.0.1` (your computer, not your network) and only serves the `frontend/` and `output/` folders. If port 8000 is busy it uses the next free one.
 - Players are grouped by name, ignoring upper/lower case. If someone changes their name, they will appear as two different players.
 - K/D is `kills / deaths`; with zero deaths it is just the number of kills.
 - If you used a player filter, the page only shows those players and the missions they took part in.
@@ -166,6 +171,7 @@ ofcra_scraper/
     ├── models.py        # Mission and Player dataclasses
     ├── exporter.py      # JSON export
     ├── filters.py       # Player filter loading
+    ├── server.py        # Local server for the viewer
     └── utils.py         # Small helpers
 ```
 
